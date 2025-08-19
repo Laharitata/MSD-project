@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate Hub India</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #0077cc;
+      color: white;
+      height: 100vh;
+      padding-top: 20px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sidebar button {
+      background: none;
+      border: none;
+      padding: 12px 20px;
+      text-align: left;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .sidebar button:hover {
+      background: #005fa3;
+    }
+    /* Main content */
+    .main-content {
+      margin-left: 240px;
+      flex: 1;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .search-box input {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 300px;
+    }
+    .nav-bar {
+      display: flex;
+      gap: 20px;
+    }
+    .nav-bar a {
+      color: #0077cc;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.2s;
+    }
+    .nav-bar a:hover {
+      color: #005fa3;
+    }
+    /* Property container as grid */
+    .property-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    /* Dashboard and other view styling */
+    .view-content {
+      display: none;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .view-content.active {
+      display: block;
+    }
+    .wishlist-item {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+        align-items: center;
+    }
+    .wishlist-item img {
+        width: 100px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+    /* Card design */
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+      cursor: pointer; /* Added for visual feedback */
+    }
+    .card:hover {
+      transform: scale(1.01);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card-body h3 {
+      margin: 5px 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .card-body p {
+      margin: 6px 0;
+      color: #555;
+      font-size: 15px;
+    }
+    .details-btn {
+      margin-top: 12px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #0077cc;
+      color: white;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: background 0.2s;
+    }
+    .details-btn:hover {
+      background: #005fa3;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 90%;
+      text-align: left;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .close-btn {
+      float: right;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      color: #555;
+    }
+    .modal-content h2 {
+      margin-top: 0;
+    }
+    /* Responsive for mobile */
+    @media(max-width: 768px) {
+      .property-container {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-bar {
+        margin-top: 10px;
+        width: 100%;
+        justify-content: space-around;
+      }
+      .search-box input {
+        width: 100%;
+      }
+    }
+
+    /* Profile Styles */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .profile-avatar {
+      position: relative;
+    }
+
+    .profile-avatar img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0077cc;
+    }
+
+    .upload-btn {
+      position: absolute;
+      bottom: -10px;
+      right: -10px;
+      background: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .profile-info h2 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+
+    .profile-info p {
+      margin: 5px 0;
+      color: #666;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      color: #0077cc;
+      font-size: 24px;
+    }
+
+    .stat-card p {
+      margin: 5px 0 0 0;
+      color: #666;
+    }
+
+    .profile-sections {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .section h3 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    .property-card {
+      display: flex;
+      gap: 15px;
+      padding: 15px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .property-card img {
+      width: 80px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .property-info {
+      flex: 1;
+    }
+
+    .property-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .property-actions button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .property-actions button:first-child {
+      background: #0077cc;
+      color: white;
+    }
+
+    .property-actions button:last-child {
+      background: #dc3545;
+      color: white;
+    }
+
+    .activity-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .activity-time {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .edit-btn, .add-property-btn, .logout-btn {
+      background: #0077cc;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .logout-btn {
+      background: #dc3545;
+    }
+
+    .profile-edit-form {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    .profile-edit-form input,
+    .profile-edit-form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    .profile-edit-form textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    @media(max-width: 768px) {
+      .profile-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .profile-sections {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>HavenHub</h2>
+  <button data-category="all">All Properties</button>
+  <button data-category="flat">Flats / Apartments</button>
+  <button data-category="villa">Villas</button>
+  <button data-category="plot">Plots & Lands</button>
+  <button data-category="office">Offices</button>
+  <button data-category="shop">Shops & Showrooms</button>
+  <button data-category="warehouse">Warehouses</button>
+  <button data-category="luxury">Luxury & Holiday Homes</button>
+</div>
+
+<div class="main-content">
+  <header>
+    <div class="search-box">
+      🔍 <input type="text" id="searchInput" placeholder="Search properties...">
+    </div>
+    <div class="sort-controls">
+      <select id="sortBy">
+        <option value="">Sort by...</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="area-asc">Area: Small to Large</option>
+        <option value="area-desc">Area: Large to Small</option>
+        <option value="location">Location: A-Z</option>
+      </select>
+    </div>
+    <nav class="nav-bar">
+      <a href="#" id="home-link">Home</a>
+      <a href="#" id="about-link">About Us</a>
+      <a href="#" id="wishlist-link">Wishlist</a>
+      <a href="#" id="profile-link">Profile</a>
+    </nav>
+  </header>
+
+  <div id="homeView" class="view-content active">
+    <main class="property-container" id="propertyList">
+      <div class="card" data-category="flat"
+           data-price="₹85 Lakhs"
+           data-seller="DLF Homes"
+           data-contact="+91 9876543210 | sales@dlfhomes.in"
+           data-description="A modern 2BHK apartment in Gurugram with modular kitchen, clubhouse, swimming pool, and proximity to Cyber Hub. Ideal for working professionals."
+           data-location="Gurugram, Haryana"
+           data-img="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80">
+        <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80" alt="Modern 2BHK Apartment">
+        <div class="card-body">
+          <h3>2BHK Apartment</h3>
+          <p>Gurugram, Haryana</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="villa"
+           data-price="₹3.5 Crore"
+           data-seller="Prestige Constructions"
+           data-contact="+91 9123456789 | villas@prestige.in"
+           data-description="A luxury 4BHK villa in Bangalore with Italian interiors, private garden, home theatre, and gated community facilities."
+           data-location="Whitefield, Bangalore"
+           data-img="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80" alt="Villa">
+        <div class="card-body">
+          <h3>Luxury Villa</h3>
+          <p>Bangalore, Karnataka</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="plot"
+           data-price="₹65 Lakhs"
+           data-seller="Godrej Properties"
+           data-contact="+91 9988776655 | plots@godrej.in"
+           data-description="1200 sq.ft residential plot in Hyderabad near Gachibowli IT hub. Well-connected roads, ready for construction, and RERA approved."
+           data-location="Gachibowli, Hyderabad"
+           data-img="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80" alt="Plot">
+        <div class="card-body">
+          <h3>Residential Plot</h3>
+          <p>Hyderabad, Telangana</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="office"
+           data-price="₹12 Crore"
+           data-seller="JLL India"
+           data-contact="+91 9000011122 | corporate@jll.in"
+           data-description="A Grade-A office space in Bandra Kurla Complex, Mumbai with 15,000 sq.ft. fully furnished setup, cafeteria, and conference halls."
+           data-location="Mumbai, Maharashtra"
+           data-img="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80" alt="Corporate Office Mumbai">
+        <div class="card-body">
+          <h3>Corporate Office</h3>
+          <p>Mumbai, Maharashtra</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="shop"
+           data-price="₹2.5 Crore"
+           data-seller="Retail Spaces India"
+           data-contact="+91 9333312345 | shops@retailspaces.in"
+           data-description="Prime retail shop in Connaught Place, New Delhi. Suitable for branded showrooms with heavy footfall."
+           data-location="New Delhi, Delhi"
+           data-img="https://www.azuremagazine.com/wp-content/uploads/2017/04/Valextra-Store-Design-1.jpg">
+        <img src="https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&fit=crop&w=1200&q=80" alt="Retail Shop">
+        <div class="card-body">
+          <h3>Retail Shop</h3>
+          <p>New Delhi, Delhi</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="warehouse"
+           data-price="₹8 Crore"
+           data-seller="Logistics Realty"
+           data-contact="+91 9444412345 | logistics@warehouse.in"
+           data-description="50,000 sq.ft warehouse in Bhiwandi, Maharashtra with 24/7 power backup, truck docking bays, and industrial approval."
+           data-location="Bhiwandi, Maharashtra"
+           data-img="https://images.unsplash.com/photo-1600335895229-6d6f1dc01c21?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://thumbs.dreamstime.com/b/interior-large-industrial-warehouse-open-loading-bay-doors-wide-shot-empty-sunlight-streaming-concrete-380975226.jpg" alt="Warehouse Interior">
+        <div class="card-body">
+          <h3>Warehouse</h3>
+          <p>Bhiwandi, Maharashtra</p>
+        </div>
+      </div>
+
+      <div class="card" data-category="luxury"
+           data-price="₹5.2 Crore"
+           data-seller="Goa Realty"
+           data-contact="+91 9555512345 | luxury@goarealty.in"
+           data-description="Beachside holiday villa in Goa with 5 bedrooms, infinity pool, private beach access, and Portuguese-style architecture."
+           data-location="North Goa, Goa"
+           data-img="https://images.unsplash.com/photo-1586105251261-72a756497a12?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80" alt="Luxury Villa">
+        <div class="card-body">
+          <h3>Holiday Villa</h3>
+          <p>North Goa</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="aboutView" class="view-content">
+    <h2>About Our Company</h2>
+    <p>We are a leading real estate platform dedicated to helping you find your dream home or commercial property in India. Our mission is to provide a seamless and transparent experience for all your property needs. We have a wide range of listings, from residential apartments and villas to commercial offices and plots, all verified and ready for you to explore.</p>
+  </div>
+
+  <div id="wishlistView" class="view-content">
+    <h2>My Wishlist</h2>
+    <div id="wishlist-container">
+      </div>
+  </div>
+
+  <div id="profileView" class="view-content">
+    <h2>My Profile</h2>
+    <div id="profile-container">
+      <!-- Profile content will be loaded here -->
+    </div>
+    
+    <div class="profile-sections">
+      <div class="section">
+        <h3>My Properties</h3>
+        <div id="user-properties">
+          <!-- User properties will be loaded here -->
+        </div>
+        <button onclick="showAddPropertyForm()" class="add-property-btn">Add New Property</button>
+      </div>
+      
+      <div class="section">
+        <h3>Recent Activity</h3>
+        <div id="activity-log">
+          <!-- Activity log will be loaded here -->
+        </div>
+      </div>
+    </div>
+    
+    <button onclick="profileManager.logout()" class="logout-btn">Logout</button>
+  </div>
+
+<div class="modal" id="detailsModal">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <h2 id="modalTitle"></h2>
+    <p><strong>Price:</strong> <span id="modalPrice"></span></p>
+    <p><strong>Seller:</strong> <span id="modalSeller"></span></p>
+    <p><strong>Contact:</strong> <span id="modalContact"></span></p>
+    <p><strong>Description:</strong></p>
+    <p id="modalDescription"></p>
+    <p><strong>Location:</strong> <span id="modalLocation"></span></p>
+  </div>
+</div>
+
+<script src="profile (1).js"></script>
+<script>
+// Wishlist data (for demonstration)
+let wishlist = [];
+
+// Sidebar category filter
+document.querySelectorAll(".sidebar button").forEach(btn => {
+  btn.addEventListener("click", function() {
+    const category = this.getAttribute("data-category");
+    showView('home');
+    document.querySelectorAll(".card").forEach(card => {
+      if(category === "all" || card.getAttribute("data-category") === category){
+        card.style.display = "";
+      } else {
+        card.style.display = "none";
+      }
+    });
+  });
+});
+
+// Search filter
+document.getElementById("searchInput").addEventListener("input", function(){
+  const filter = this.value.toLowerCase();
+  showView('home');
+  document.querySelectorAll(".card").forEach(card => {
+    const title = card.querySelector("h3").innerText.toLowerCase();
+    const location = card.querySelector("p").innerText.toLowerCase();
+    if(title.includes(filter) || location.includes(filter)){
+      card.style.display = "";
+    } else {
+      card.style.display = "none";
+    }
+  });
+});
+
+// Sorting functionality
+document.getElementById("sortBy").addEventListener("change", function(){
+  const sortBy = this.value;
+  const propertyContainer = document.getElementById("propertyList");
+  const cards = Array.from(propertyContainer.querySelectorAll(".card"));
+  
+  cards.sort((a, b) => {
+    switch(sortBy) {
+      case "price-asc":
+        return parsePrice(a.getAttribute("data-price")) - parsePrice(b.getAttribute("data-price"));
+      case "price-desc":
+        return parsePrice(b.getAttribute("data-price")) - parsePrice(a.getAttribute("data-price"));
+      case "area-asc":
+        return parseArea(a.getAttribute("data-description")) - parseArea(b.getAttribute("data-description"));
+      case "area-desc":
+        return parseArea(b.getAttribute("data-description")) - parseArea(a.getAttribute("data-description"));
+      case "location":
+        return a.querySelector("p").innerText.localeCompare(b.querySelector("p").innerText);
+      default:
+        return 0;
+    }
+  });
+  
+  // Reorder the cards
+  cards.forEach(card => propertyContainer.appendChild(card));
+});
+
+// Helper functions for sorting
+function parsePrice(priceStr) {
+  // Extract numeric value from price string like "₹85 Lakhs"
+  const num = parseFloat(priceStr.replace(/[₹,]/g, '').split(' ')[0]);
+  const unit = priceStr.split(' ')[1];
+  const multipliers = { 'Lakhs': 100000, 'Crore': 10000000 };
+  return num * (multipliers[unit] || 1);
+}
+
+function parseArea(description) {
+  // Extract area from description, looking for patterns like "1200 sq.ft"
+  const match = description.match(/(\d+)\s*sq\.?ft/i);
+  return match ? parseInt(match[1]) : 0;
+}
+
+// Navigation links and view management
+const navLinks = document.querySelectorAll('.nav-bar a');
+const views = document.querySelectorAll('.view-content');
+
+function showView(viewId) {
+  views.forEach(view => {
+    if (view.id === viewId + 'View') {
+      view.classList.add('active');
+    } else {
+      view.classList.remove('active');
+    }
+  });
+
+  if (viewId === 'wishlist') {
+    renderWishlist();
+  }
+}
+
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const viewId = e.target.id.replace('-link', '');
+    showView(viewId);
+  });
+});
+
+// Details Modal
+const modal = document.getElementById("detailsModal");
+const closeModal = document.getElementById("closeModal");
+
+// Changed from button click to card click
+document.querySelectorAll(".card").forEach(card => {
+  card.addEventListener("click", function() {
+    document.getElementById("modalTitle").innerText = this.querySelector("h3").innerText;
+    document.getElementById("modalPrice").innerText = this.getAttribute("data-price");
+    document.getElementById("modalSeller").innerText = this.getAttribute("data-seller");
+    document.getElementById("modalContact").innerText = this.getAttribute("data-contact");
+    document.getElementById("modalDescription").innerText = this.getAttribute("data-description");
+    document.getElementById("modalLocation").innerText = this.getAttribute("data-location");
+    modal.style.display = "flex";
+  });
+});
+
+closeModal.addEventListener("click", () => modal.style.display = "none");
+window.addEventListener("click", (e) => {
+  if(e.target == modal) modal.style.display = "none";
+});
+
+// Function to render wishlist
+function renderWishlist() {
+  const wishlistContainer = document.getElementById("wishlist-container");
+  wishlistContainer.innerHTML = '';
+  
+  if (wishlist.length === 0) {
+    wishlistContainer.innerHTML = '<p>Your wishlist is currently empty. Add properties to your list by clicking the "Add to Wishlist" button on a property card.</p>';
+  } else {
+    wishlist.forEach(item => {
+      const wishlistItem = document.createElement('div');
+      wishlistItem.classList.add('wishlist-item');
+      wishlistItem.innerHTML = `
+        <img src="${item.img}" alt="${item.title}">
+        <div>
+          <h4>${item.title}</h4>
+          <p>${item.location}</p>
+          <p><strong>Price:</strong> ${item.price}</p>
+        </div>
+      `;
+      wishlistContainer.appendChild(wishlistItem);
+    });
+  }
+}
+
+// Add a "Add to Wishlist" button to each card for demonstration purposes
+document.querySelectorAll('.card-body').forEach(cardBody => {
+  const wishlistBtn = document.createElement('button');
+  wishlistBtn.innerText = '⭐ Add to Wishlist';
+  wishlistBtn.style.cssText = 'margin-top: 10px; padding: 8px 12px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s;';
+  wishlistBtn.addEventListener('mouseover', (e) => e.target.style.background = '#218838');
+  wishlistBtn.addEventListener('mouseout', (e) => e.target.style.background = '#28a745');
+  wishlistBtn.addEventListener('click', (e) => {
+    e.stopPropagation(); // Prevents modal from opening
+    const card = e.target.closest('.card');
+    const property = {
+      title: card.querySelector('h3').innerText,
+      location: card.querySelector('p').innerText,
+      price: card.getAttribute('data-price'),
+      img: card.getAttribute('data-img')
+    };
+    if (!wishlist.some(item => item.title === property.title)) {
+      wishlist.push(property);
+      alert(`${property.title} has been added to your wishlist!`);
+    } else {
+      alert(`${property.title} is already in your wishlist!`);
+    }
+  });
+  cardBody.appendChild(wishlistBtn);
+});
+
+// Initial view
+document.addEventListener('DOMContentLoaded', () => {
+  showView('home');
+});
+</script>
+
+</body>
+</html>

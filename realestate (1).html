@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Real Estate Hub</title>
+    <link rel="stylesheet" href="realestate (1).css">
+</head>
+<body class="auth-page">
+
+<div class="auth-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+        <a href="register (1).html">New user? Register here</a>
+    </form>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const userData = localStorage.getItem(email);
+
+    if(userData){
+        const user = JSON.parse(userData);
+        if(user.password === password){
+            localStorage.setItem("loggedInUser", JSON.stringify(user));
+            
+            // Redirect based on role
+            if(user.role === "buyer"){
+                window.location.href = "dashboard (1).html";
+            } else if(user.role === "seller"){
+                window.location.href = "seller-dashboard (1).html";
+            } else {
+                alert("User role not defined. Please register again.");
+            }
+        } else {
+            alert("Incorrect password.");
+        }
+    } else {
+        alert("No account found. Please register first.");
+    }
+});
+</script>
+</body>
+</html>
